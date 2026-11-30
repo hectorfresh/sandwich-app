@@ -1,0 +1,17 @@
+# Dépendances
+node_modules/
+
+# Build de production
+dist/
+dist-ssr/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Cache / éditeurs
+.DS_Store
+.vscode/
+.idea/
+*.local
