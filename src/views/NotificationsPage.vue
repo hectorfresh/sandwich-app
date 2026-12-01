@@ -140,10 +140,11 @@ async function tester(): Promise<void> {
 .bloc {
   margin-top: var(--sp-6);
   padding: var(--sp-4);
+  border-radius: var(--r-md);
 }
 
 ion-toggle::part(track) {
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
 }
 
 ion-toggle::part(handle) {
