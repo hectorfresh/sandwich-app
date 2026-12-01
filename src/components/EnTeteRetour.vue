@@ -11,7 +11,13 @@ const props = defineProps<{
 const ionRouter = useIonRouter()
 
 function revenir(): void {
-  void ionRouter.navigate(props.retour, 'back', 'replace')
+  const dansOnglets = window.location.pathname.startsWith('/tabs')
+  const cibleDansOnglets = props.retour.startsWith('/tabs')
+  if (dansOnglets && cibleDansOnglets) {
+    void ionRouter.navigate(props.retour, 'back', 'replace')
+  } else {
+    window.location.replace(props.retour)
+  }
 }
 </script>
 

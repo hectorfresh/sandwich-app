@@ -142,6 +142,14 @@ async function tester(): Promise<void> {
   padding: var(--sp-4);
 }
 
+ion-toggle::part(track) {
+  border-radius: var(--r-sm);
+}
+
+ion-toggle::part(handle) {
+  border-radius: 50%;
+}
+
 .ligne-toggle,
 .etat {
   display: flex;
