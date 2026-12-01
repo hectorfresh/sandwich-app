@@ -69,13 +69,17 @@ function saisir(evenement: Event): void {
   flex: 1;
   min-width: 0;
   height: 100%;
-  border: 0;
+  border: none;
   background: transparent;
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
   color: var(--c-ink);
   appearance: none;
+}
+
+.recherche__champ {
+  outline: none;
 }
 
 .recherche__champ::placeholder {

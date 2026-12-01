@@ -9,8 +9,7 @@ import {
   IonTextarea,
   IonToggle,
   onIonViewWillEnter,
-  toastController,
-  useIonRouter
+  toastController
 } from '@ionic/vue'
 import EnTeteRetour from '@/components/EnTeteRetour.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
@@ -18,7 +17,6 @@ import { useSandwiches } from '@/composables/useSandwiches'
 import { categories, pains, type Categorie, type NouveauSandwich } from '@/types'
 
 const props = defineProps<{ id?: string }>()
-const ionRouter = useIonRouter()
 const { getById, ajouter, modifier } = useSandwiches()
 
 const estModification = computed(() => props.id !== undefined)
@@ -51,7 +49,7 @@ onIonViewWillEnter(() => {
 
   const sandwich = getById(props.id)
   if (!sandwich) {
-    void ionRouter.navigate('/tabs/carte', 'back', 'replace')
+    window.location.replace('/tabs/carte')
     return
   }
 
@@ -109,7 +107,7 @@ async function enregistrer(): Promise<void> {
     color: 'success'
   })
   await toast.present()
-  await ionRouter.navigate(destination, 'forward', 'replace')
+  window.location.replace(destination)
 }
 </script>
 
@@ -141,7 +139,7 @@ async function enregistrer(): Promise<void> {
             id="nom"
             v-model="formulaire.nom"
             label="Nom du sandwich *"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             placeholder="Ex. Le Classique Jambon-Beurre"
             :class="{ 'ion-invalid ion-touched': erreurs.nom }"
@@ -153,7 +151,7 @@ async function enregistrer(): Promise<void> {
           <IonSelect
             v-model="formulaire.categorie"
             label="Catégorie"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             interface="popover"
           >
@@ -165,7 +163,7 @@ async function enregistrer(): Promise<void> {
           <IonSelect
             v-model="formulaire.pain"
             label="Pain"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             interface="popover"
           >
@@ -183,7 +181,7 @@ async function enregistrer(): Promise<void> {
             min="0"
             step="0.1"
             label="Prix (€) *"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             :class="{ 'ion-invalid ion-touched': erreurs.prix }"
             :error-text="erreurs.prix"
@@ -197,7 +195,7 @@ async function enregistrer(): Promise<void> {
             max="5"
             step="0.1"
             label="Note (0-5)"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
           />
         </div>
@@ -207,7 +205,7 @@ async function enregistrer(): Promise<void> {
             id="description"
             v-model="formulaire.description"
             label="Description"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             :rows="3"
             placeholder="Décrivez votre sandwich…"
@@ -219,7 +217,7 @@ async function enregistrer(): Promise<void> {
             id="ingredients"
             v-model="formulaire.ingredientsTexte"
             label="Ingrédients (séparés par des virgules)"
-            label-placement="floating"
+            label-placement="stacked"
             fill="outline"
             placeholder="Jambon, Beurre, Cornichons"
           />
@@ -251,6 +249,20 @@ async function enregistrer(): Promise<void> {
 <style scoped>
 .formulaire {
   padding-top: var(--sp-4);
+  /* Rayon unique pour tous les champs du formulaire */
+  --form-radius: 12px;
+}
+
+/* Uniformise les champs Ionic en fill="outline" */
+.formulaire ion-input,
+.formulaire ion-select,
+.formulaire ion-textarea {
+  --border-radius: var(--form-radius);
+}
+
+/* Aligne le bouton principal sur le même rayon */
+.actions :deep(.btn) {
+  border-radius: var(--form-radius);
 }
 
 .champ {
@@ -258,7 +270,7 @@ async function enregistrer(): Promise<void> {
 }
 
 .section.champ {
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-5);
 }
 
 .grid-2 {
@@ -275,13 +287,14 @@ async function enregistrer(): Promise<void> {
   margin-top: var(--sp-2);
 }
 
-.champ_interrupteur {
+.champ_interrupteur.surface {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   margin-top: var(--sp-5);
   padding: var(--sp-4);
+  border-radius: var(--form-radius);
 }
 
 .champ_interrupteur strong {

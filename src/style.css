@@ -75,13 +75,64 @@ ion-searchbar {
 
 ion-segment {
   --background: var(--c-surface-2);
-  border-radius: var(--r-md);
-  padding: 4px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md); /* 12px */
+  padding: var(--sp-1);        /* 4px */
   min-height: 44px;
+  gap: var(--sp-1);
+
+  /* Masquer la scrollbar */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+ion-segment::-webkit-scrollbar {
+  display: none;
 }
 
 ion-segment-button {
-  --border-radius: var(--r-sm);
+  --border-radius: var(--r-sm); /* 8px = 12px - 4px */
+  --color: var(--c-ink-soft);
+  --color-checked: var(--c-primary); /* Texte terracotta quand actif */
+  --indicator-color: transparent;    /* Neutralise la couleur de base de l'indicateur */
+  --padding-start: var(--sp-3);
+  --padding-end: var(--sp-3);
+
+  margin: 0;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  transition: background var(--motion), color var(--motion);
+}
+
+/* Supprime totalement le trait du bas (mode MD / Android) */
+ion-segment-button::part(indicator) {
+  height: 100%;
+}
+
+ion-segment-button::part(indicator-background) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Applique le fond plein directement sur le bouton activé */
+ion-segment-button.segment-button-checked {
+  background: var(--c-primary-soft);
+  border-radius: var(--r-sm);
+  font-weight: 800;
+}
+
+/* Survol léger sur les filtres inactifs */
+ion-segment-button:not(.segment-button-checked):hover {
+  --color: var(--c-ink);
+  background: rgba(28, 25, 23, 0.04);
+  border-radius: var(--r-sm);
+}
+
+ion-segment-button {
+  --border-radius: var(--r-lg);
   --color: var(--c-ink-soft);
   --color-checked: var(--c-ink);
   --indicator-color: var(--c-surface);
