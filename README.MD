@@ -67,8 +67,22 @@ Depuis Android Studio : *Build > Build Bundle(s) / APK(s) > Build APK(s)*.
 
 Sur appareil physique, `localhost` désigne le téléphone : renseigner l'adresse LAN de la machine dans `VITE_API_URL` si un backend local est utilisé, puis rebuild + sync.
 
-## Limites connues
+## Ce qui reste à faire
 
-- Le branchement **Firestore / Firebase Storage / Firebase Cloud Messaging** reste à faire dès que le projet Firebase est fourni : les points d'entrée sont déjà dans `src/services/firebase.ts` et `src/services/notifications.ts`.
-- Les photos de la carte sont servies depuis Unsplash : le rendu nécessite une connexion réseau. L'upload, lui, fonctionne hors ligne.
+### Fonctionnel (sujet)
+- [ ] Renseigner `.env` avec les clés Firebase et désactiver le mode démonstration.
+- [ ] Persister la carte des sandwichs dans **Firestore** (remplacer le seed local par `collection('sandwiches')`), avec règles de sécurité.
+- [ ] Uploader les photos via **Firebase Storage** au lieu de les garder en base64 local.
+- [ ] Envoyer des **notifications push** via Firebase Cloud Messaging (token, topic, handler au clic).
+- [ ] Vraie **suppression / modification** distante et gestion des conflits.
+- [ ] Générer et signer l'**APK** (Android Studio) et tester sur appareil physique.
+
+### Design / qualité
+- [ ] Vérifier le thème sombre (palette Ionic déjà définie dans `theme/variables.css`).
+- [ ] Remplacer les photos Unsplash par des assets locaux pour un usage hors ligne.
+- [ ] Ajouter des tests Playwright pour les parcours critiques (connexion, ajout, suppression).
+- [ ] Réduire la taille du bundle (code-splitting du SDK Firebase).
+
+### Limites connues
+- Les photos de la carte sont servies depuis Unsplash : le rendu nécessite une connexion réseau. L'upload fonctionne hors ligne.
 - Le thème clair est la cible validée ; la palette Ionic sombre est définie mais non vérifiée visuellement.

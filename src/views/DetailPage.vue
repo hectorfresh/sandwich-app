@@ -255,7 +255,7 @@ async function confirmerSuppression(): Promise<void> {
 
 .ingredients li {
   padding: 8px 12px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   border: 1px solid var(--c-border);
   background: var(--c-surface);
   font-size: 12px;

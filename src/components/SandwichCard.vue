@@ -61,7 +61,7 @@ defineProps<{ sandwich: Sandwich }>()
   top: 10px;
   right: 10px;
   padding: 4px 10px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-xs);
   background: var(--c-danger);
   color: #fff;
   font-size: 10px;
