@@ -27,20 +27,54 @@ npm run build
 
 ## Configuration Firebase
 
-Copier `.env.example` vers `.env` puis renseigner les clés du projet Firebase :
+L'application fonctionne en **mode démonstration** tant que les clés Firebase ne sont pas renseignées. Pour activer l'authentification (et, plus tard, Firestore / Storage / Cloud Messaging) :
+
+### 1. Créer le projet Firebase
+
+1. Aller sur [console.firebase.google.com](https://console.firebase.google.com) et cliquer sur **Ajouter un projet**.
+2. Donner un nom (ex. `la-sandwicherie`), désactiver Google Analytics si non nécessaire, puis **Créer le projet**.
+
+### 2. Enregistrer une application Web
+
+1. Dans la vue d'ensemble du projet, cliquer sur l'icône **Web** (`</>`).
+2. Donner un surnom (ex. `sandwich-web`), ne pas cocher « Firebase Hosting » pour l'instant, puis **Enregistrer l'application**.
+3. Firebase affiche un objet de configuration `firebaseConfig` contenant les valeurs à copier.
+
+### 3. Renseigner le fichier `.env`
+
+Copier `.env.example` vers `.env` à la racine du projet, puis remplir avec les valeurs de `firebaseConfig` :
 
 ```
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
+VITE_FIREBASE_API_KEY=AIza...
+VITE_FIREBASE_AUTH_DOMAIN=la-sandwicherie.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=la-sandwicherie
+VITE_FIREBASE_STORAGE_BUCKET=la-sandwicherie.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
+VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
 ```
 
-Sans ces variables, l'application fonctionne en **mode démonstration** : l'authentification accepte n'importe quel e-mail et mot de passe non vide, et la session est conservée localement. Le bandeau de la page de connexion l'indique explicitement.
+> Seules les variables préfixées `VITE_` sont exposées au front. Ne jamais y placer de secret serveur. Le fichier `.env` est ignoré par Git (voir `.gitignore`) ; seul `.env.example` est versionné.
 
-> Seules les variables préfixées `VITE_` sont exposées au front. Ne jamais y placer de secret.
+### 4. Activer l'authentification par e-mail
+
+Dans la console Firebase : **Création > Authentication > Commencer > E-mail/Mot de passe > Activer**, puis enregistrer.
+
+### 5. Relancer l'application
+
+```bash
+npm run dev
+```
+
+Le bandeau « Mode démonstration » de la page de connexion disparaît dès que `VITE_FIREBASE_API_KEY` est renseigné. Les variables sont lues au démarrage : un redémarrage du serveur de dev est nécessaire après modification de `.env`.
+
+> Sans ces variables, l'application fonctionne en **mode démonstration** : l'authentification accepte n'importe quel e-mail et mot de passe non vide, et la session est conservée localement.
+
+### Étapes suivantes (branchement réel)
+
+- **Firestore** : créer une base (mode test pour le dev), puis remplacer le seed local par `collection('sandwiches')` dans `src/composables/useSandwiches.ts`, avec des règles de sécurité.
+- **Storage** : uploader les photos via `firebase/storage` au lieu de les garder en base64 local (`src/services/firebase.ts`).
+- **Cloud Messaging** : enregistrer le token FCM, gérer le topic et le clic sur notification (`src/services/notifications.ts`).
+- **APK** : `npm run build && npx cap sync && npx cap open android`, puis Build APK dans Android Studio. Sur appareil physique, `localhost` désigne le téléphone : renseigner l'adresse LAN si un backend local est utilisé.
 
 ## Choix d'architecture (conformes au cours)
 
