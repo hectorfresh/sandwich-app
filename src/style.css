@@ -178,7 +178,7 @@ ion-button {
 ion-input,
 ion-textarea,
 ion-select {
-  --border-radius: var(--r-md);
+  --border-radius: var(--r-md) !important;
   /* Évite qu'un champ focalisé ressemble à une erreur (primaire = terracotta). */
   --highlight-color-focused: var(--c-ink);
 }
