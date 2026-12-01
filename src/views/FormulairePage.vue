@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import {
-  IonBackButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonInput,
   IonPage,
   IonSelect,
   IonSelectOption,
   IonTextarea,
-  IonTitle,
   IonToggle,
-  IonToolbar,
   onIonViewWillEnter,
   toastController,
   useIonRouter
 } from '@ionic/vue'
+import EnTeteRetour from '@/components/EnTeteRetour.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { useSandwiches } from '@/composables/useSandwiches'
 import { categories, pains, type Categorie, type NouveauSandwich } from '@/types'
@@ -26,6 +22,8 @@ const ionRouter = useIonRouter()
 const { getById, ajouter, modifier } = useSandwiches()
 
 const estModification = computed(() => props.id !== undefined)
+const retour = computed(() => (props.id ? `/tabs/carte/${props.id}` : '/tabs/carte'))
+const libelleRetour = computed(() => (props.id ? 'la fiche' : 'la carte'))
 const erreurs = ref<{ nom?: string; prix?: string }>({})
 
 const formulaire = reactive({
@@ -117,14 +115,11 @@ async function enregistrer(): Promise<void> {
 
 <template>
   <IonPage>
-    <IonHeader>
-      <IonToolbar>
-        <IonButtons slot="start">
-          <IonBackButton default-href="/tabs/carte" text="Carte" />
-        </IonButtons>
-        <IonTitle>{{ estModification ? 'Modifier' : 'Nouveau sandwich' }}</IonTitle>
-      </IonToolbar>
-    </IonHeader>
+    <EnTeteRetour
+      :titre="estModification ? 'Modifier' : 'Nouveau sandwich'"
+      :retour="retour"
+      :libelle-retour="libelleRetour"
+    />
 
     <IonContent>
       <form class="page formulaire" @submit.prevent="enregistrer">
@@ -142,10 +137,10 @@ async function enregistrer(): Promise<void> {
         </div>
 
         <div class="section champ">
-          <label class="field-label" for="nom">Nom du sandwich *</label>
           <IonInput
             id="nom"
             v-model="formulaire.nom"
+            label="Nom du sandwich *"
             label-placement="floating"
             fill="outline"
             placeholder="Ex. Le Classique Jambon-Beurre"
@@ -155,71 +150,63 @@ async function enregistrer(): Promise<void> {
         </div>
 
         <div class="grid-2">
-          <div class="champ">
-            <label class="field-label">Catégorie</label>
-            <IonSelect
-              v-model="formulaire.categorie"
-              label-placement="floating"
-              fill="outline"
-              interface="popover"
-            >
-              <IonSelectOption v-for="categorie in categories" :key="categorie" :value="categorie">
-                {{ categorie }}
-              </IonSelectOption>
-            </IonSelect>
-          </div>
+          <IonSelect
+            v-model="formulaire.categorie"
+            label="Catégorie"
+            label-placement="floating"
+            fill="outline"
+            interface="popover"
+          >
+            <IonSelectOption v-for="categorie in categories" :key="categorie" :value="categorie">
+              {{ categorie }}
+            </IonSelectOption>
+          </IonSelect>
 
-          <div class="champ">
-            <label class="field-label">Pain</label>
-            <IonSelect
-              v-model="formulaire.pain"
-              label-placement="floating"
-              fill="outline"
-              interface="popover"
-            >
-              <IonSelectOption v-for="pain in pains" :key="pain" :value="pain">
-                {{ pain }}
-              </IonSelectOption>
-            </IonSelect>
-          </div>
+          <IonSelect
+            v-model="formulaire.pain"
+            label="Pain"
+            label-placement="floating"
+            fill="outline"
+            interface="popover"
+          >
+            <IonSelectOption v-for="pain in pains" :key="pain" :value="pain">
+              {{ pain }}
+            </IonSelectOption>
+          </IonSelect>
         </div>
 
         <div class="grid-2">
-          <div class="champ">
-            <label class="field-label" for="prix">Prix (€) *</label>
-            <IonInput
-              id="prix"
-              v-model="formulaire.prix"
-              type="number"
-              min="0"
-              step="0.1"
-              label-placement="floating"
-              fill="outline"
-              :class="{ 'ion-invalid ion-touched': erreurs.prix }"
-              :error-text="erreurs.prix"
-            />
-          </div>
+          <IonInput
+            id="prix"
+            v-model="formulaire.prix"
+            type="number"
+            min="0"
+            step="0.1"
+            label="Prix (€) *"
+            label-placement="floating"
+            fill="outline"
+            :class="{ 'ion-invalid ion-touched': erreurs.prix }"
+            :error-text="erreurs.prix"
+          />
 
-          <div class="champ">
-            <label class="field-label" for="note">Note (0-5)</label>
-            <IonInput
-              id="note"
-              v-model="formulaire.note"
-              type="number"
-              min="0"
-              max="5"
-              step="0.1"
-              label-placement="floating"
-              fill="outline"
-            />
-          </div>
+          <IonInput
+            id="note"
+            v-model="formulaire.note"
+            type="number"
+            min="0"
+            max="5"
+            step="0.1"
+            label="Note (0-5)"
+            label-placement="floating"
+            fill="outline"
+          />
         </div>
 
         <div class="champ">
-          <label class="field-label" for="description">Description</label>
           <IonTextarea
             id="description"
             v-model="formulaire.description"
+            label="Description"
             label-placement="floating"
             fill="outline"
             :rows="3"
@@ -228,10 +215,10 @@ async function enregistrer(): Promise<void> {
         </div>
 
         <div class="champ">
-          <label class="field-label" for="ingredients">Ingrédients (séparés par des virgules)</label>
           <IonInput
             id="ingredients"
             v-model="formulaire.ingredientsTexte"
+            label="Ingrédients (séparés par des virgules)"
             label-placement="floating"
             fill="outline"
             placeholder="Jambon, Beurre, Cornichons"

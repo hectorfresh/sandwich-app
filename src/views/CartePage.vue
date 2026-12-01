@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  IonButton,
   IonContent,
   IonFab,
   IonFabButton,
@@ -10,19 +9,21 @@ import {
   IonPage,
   IonRefresher,
   IonRefresherContent,
-  IonSearchbar,
   IonSegment,
   IonSegmentButton,
   IonSpinner,
   IonToolbar,
   onIonViewWillEnter,
+  useIonRouter,
   type RefresherCustomEvent
 } from '@ionic/vue'
-import { addOutline, notificationsOutline, searchOutline } from 'ionicons/icons'
+import { addOutline, notificationsOutline } from 'ionicons/icons'
 import SandwichCard from '@/components/SandwichCard.vue'
 import { restaurerSandwiches, useSandwiches } from '@/composables/useSandwiches'
 import { categories } from '@/types'
+import ChampRecherche from '@/components/ChampRecherche.vue'
 
+const ionRouter = useIonRouter()
 const { tous } = useSandwiches()
 const recherche = ref('')
 const categorieActive = ref('Toutes')
@@ -62,14 +63,15 @@ async function rafraichir(evenement: RefresherCustomEvent): Promise<void> {
     <IonHeader>
       <IonToolbar>
         <span class="marque-header">La Sandwicherie</span>
-        <IonButton
+        <button
+          type="button"
+          class="cloche"
           slot="end"
-          fill="clear"
-          router-link="/notifications"
           aria-label="Voir les notifications"
+          @click="ionRouter.navigate('/tabs/carte/notifications', 'forward')"
         >
           <IonIcon :icon="notificationsOutline" aria-hidden="true" />
-        </IonButton>
+        </button>
       </IonToolbar>
     </IonHeader>
 
@@ -86,12 +88,10 @@ async function rafraichir(evenement: RefresherCustomEvent): Promise<void> {
         </p>
 
         <div class="recherche">
-          <IonSearchbar
+          <ChampRecherche
             v-model="recherche"
-            :debounce="250"
-            :search-icon="searchOutline"
+            label="Rechercher un sandwich"
             placeholder="Rechercher un sandwich…"
-            aria-label="Rechercher un sandwich"
           />
         </div>
 
@@ -138,13 +138,34 @@ async function rafraichir(evenement: RefresherCustomEvent): Promise<void> {
 
 <style scoped>
 .marque-header {
-  font-size: 13px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .recherche {
   margin-top: var(--sp-6);
+}
+
+.cloche {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background var(--motion);
+}
+
+.cloche:hover {
+  background: var(--c-surface-2);
 }
 
 .filtres {

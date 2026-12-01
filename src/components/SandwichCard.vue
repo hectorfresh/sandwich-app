@@ -3,11 +3,17 @@ import { IonCard, IonCardContent, IonIcon } from '@ionic/vue'
 import { star } from 'ionicons/icons'
 import { formatPrix, type Sandwich } from '@/types'
 
-defineProps<{ sandwich: Sandwich }>()
+withDefaults(defineProps<{ sandwich: Sandwich; origine?: 'carte' | 'favoris' }>(), {
+  origine: 'carte'
+})
 </script>
 
 <template>
-  <IonCard button class="carte" :router-link="`/tabs/carte/${sandwich.id}`">
+  <IonCard
+    button
+    class="carte"
+    :router-link="`/tabs/carte/${sandwich.id}?depuis=${origine}`"
+  >
     <div class="media">
       <img :src="sandwich.image" :alt="sandwich.nom" loading="lazy" />
       <span v-if="!sandwich.disponible" class="media__epuise">Épuisé</span>

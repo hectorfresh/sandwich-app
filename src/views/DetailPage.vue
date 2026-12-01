@@ -3,19 +3,15 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   alertController,
-  IonBackButton,
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
   IonPage,
-  IonTitle,
-  IonToolbar,
   toastController,
   useIonRouter
 } from '@ionic/vue'
-import { createOutline, heart, heartOutline, star, trashOutline } from 'ionicons/icons'
+import { heart, heartOutline, star } from 'ionicons/icons'
+import EnTeteRetour from '@/components/EnTeteRetour.vue'
 import { formatPrix } from '@/types'
 import { useFavoris } from '@/composables/useFavoris'
 import { useSandwiches } from '@/composables/useSandwiches'
@@ -31,6 +27,12 @@ const identifiant = computed(() => {
 })
 
 const sandwich = computed(() => getById(identifiant.value))
+const origine = computed(() =>
+  route.query.depuis === 'favoris' ? '/tabs/favoris' : '/tabs/carte'
+)
+const libelleOrigine = computed(() =>
+  route.query.depuis === 'favoris' ? 'vos favoris' : 'la carte'
+)
 const favori = computed(() => (sandwich.value ? estFavori(sandwich.value.id) : false))
 
 async function afficherToast(message: string, couleur: string): Promise<void> {
@@ -72,14 +74,11 @@ async function confirmerSuppression(): Promise<void> {
 
 <template>
   <IonPage>
-    <IonHeader>
-      <IonToolbar>
-        <IonButtons slot="start">
-          <IonBackButton default-href="/tabs/carte" text="Carte" />
-        </IonButtons>
-        <IonTitle>Fiche produit</IonTitle>
-      </IonToolbar>
-    </IonHeader>
+    <EnTeteRetour
+      titre="Fiche produit"
+      :retour="origine"
+      :libelle-retour="libelleOrigine"
+    />
 
     <IonContent v-if="sandwich">
       <div class="hero">
@@ -131,12 +130,10 @@ async function confirmerSuppression(): Promise<void> {
         </section>
 
         <div class="actions">
-          <IonButton expand="block" :router-link="`/modifier/${sandwich.id}`">
-            <IonIcon slot="start" :icon="createOutline" aria-hidden="true" />
+          <router-link :to="`/modifier/${sandwich.id}`" class="btn btn--block">
             Modifier
-          </IonButton>
+          </router-link>
           <button class="btn btn--danger btn--block" type="button" @click="confirmerSuppression">
-            <IonIcon :icon="trashOutline" aria-hidden="true" />
             Supprimer
           </button>
         </div>
@@ -196,7 +193,7 @@ async function confirmerSuppression(): Promise<void> {
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: var(--r-lg);
   border: 1px solid var(--c-border);
   background: var(--c-surface);
   color: var(--c-primary);

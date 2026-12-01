@@ -35,7 +35,12 @@ const favoris = computed(() => tous.value.filter((s) => estFavori(s.id)))
           </div>
 
           <div v-else class="grille">
-            <SandwichCard v-for="sandwich in favoris" :key="sandwich.id" :sandwich="sandwich" />
+            <SandwichCard
+              v-for="sandwich in favoris"
+              :key="sandwich.id"
+              :sandwich="sandwich"
+              origine="favoris"
+            />
           </div>
         </section>
       </div>

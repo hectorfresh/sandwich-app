@@ -48,7 +48,7 @@ async function seDeconnecter(): Promise<void> {
         <section class="section">
           <div class="section-head"><h2>Préférences</h2></div>
           <div class="liste surface">
-            <button class="ligne" type="button" @click="ionRouter.navigate('/notifications', 'forward')">
+            <button class="ligne" type="button" @click="ionRouter.navigate('/tabs/profil/notifications', 'forward')">
               <IonIcon :icon="notificationsOutline" aria-hidden="true" />
               <span>Notifications</span>
               <span class="ligne__chevron" aria-hidden="true">›</span>
@@ -78,7 +78,7 @@ async function seDeconnecter(): Promise<void> {
   flex-shrink: 0;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   display: grid;
   place-items: center;
   background: var(--c-primary-soft);

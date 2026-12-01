@@ -17,6 +17,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/CartePage.vue')
       },
       {
+        path: 'carte/notifications',
+        component: () => import('@/views/NotificationsPage.vue'),
+        props: { origine: 'carte' }
+      },
+      {
         path: 'carte/:id',
         component: () => import('@/views/DetailPage.vue')
       },
@@ -27,6 +32,11 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'profil',
         component: () => import('@/views/ProfilPage.vue')
+      },
+      {
+        path: 'profil/notifications',
+        component: () => import('@/views/NotificationsPage.vue'),
+        props: { origine: 'profil' }
       }
     ]
   },
@@ -38,10 +48,6 @@ const routes: RouteRecordRaw[] = [
     path: '/modifier/:id',
     component: () => import('@/views/FormulairePage.vue'),
     props: true
-  },
-  {
-    path: '/notifications',
-    component: () => import('@/views/NotificationsPage.vue')
   },
   { path: '/:pathMatch(.*)*', redirect: '/connexion' }
 ]

@@ -5,13 +5,11 @@ import {
   IonIcon,
   IonInput,
   IonPage,
-  useIonRouter,
   onIonViewWillEnter
 } from '@ionic/vue'
 import { informationCircleOutline, restaurantOutline } from 'ionicons/icons'
 import { useAuth } from '@/composables/useAuth'
 
-const ionRouter = useIonRouter()
 const { connecte, firebaseActif, connecter, inscrire, messageErreur } = useAuth()
 
 const mode = ref<'connexion' | 'inscription'>('connexion')
@@ -38,7 +36,7 @@ function traduireErreur(e: unknown): string {
 }
 
 onIonViewWillEnter(() => {
-  if (connecte.value) ionRouter.navigate('/tabs/carte', 'forward', 'replace')
+  if (connecte.value) window.location.replace('/tabs/carte')
 })
 
 async function soumettre(): Promise<void> {
@@ -50,7 +48,7 @@ async function soumettre(): Promise<void> {
     } else {
       await inscrire(formulaire.email, formulaire.motDePasse)
     }
-    await ionRouter.navigate('/tabs/carte', 'forward', 'replace')
+    window.location.replace('/tabs/carte')
   } catch (e) {
     erreur.value = traduireErreur(e)
   } finally {
@@ -84,32 +82,28 @@ function changerMode(): void {
         </div>
 
         <form class="formulaire" @submit.prevent="soumettre">
-          <div>
-            <label class="field-label" for="email">Adresse e-mail</label>
-            <IonInput
-              id="email"
-              v-model="formulaire.email"
-              type="email"
-              label-placement="floating"
-              fill="outline"
-              placeholder="vous@exemple.fr"
-              autocomplete="email"
-              :error-text="erreur && formulaire.email === '' ? 'Renseignez votre e-mail.' : undefined"
-            />
-          </div>
+          <IonInput
+            id="email"
+            v-model="formulaire.email"
+            type="email"
+            label="Adresse e-mail"
+            label-placement="floating"
+            fill="outline"
+            placeholder="vous@exemple.fr"
+            autocomplete="email"
+            :error-text="erreur && formulaire.email === '' ? 'Renseignez votre e-mail.' : undefined"
+          />
 
-          <div>
-            <label class="field-label" for="mot-de-passe">Mot de passe</label>
-            <IonInput
-              id="mot-de-passe"
-              v-model="formulaire.motDePasse"
-              type="password"
-              label-placement="floating"
-              fill="outline"
-              placeholder="Au moins 6 caractères"
-              autocomplete="current-password"
-            />
-          </div>
+          <IonInput
+            id="mot-de-passe"
+            v-model="formulaire.motDePasse"
+            type="password"
+            label="Mot de passe"
+            label-placement="floating"
+            fill="outline"
+            placeholder="Au moins 6 caractères"
+            autocomplete="current-password"
+          />
 
           <span v-if="erreur" class="field-error" role="alert">{{ erreur }}</span>
 
@@ -176,7 +170,7 @@ function changerMode(): void {
 .marque__symbole {
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.18);
@@ -190,15 +184,10 @@ function changerMode(): void {
 }
 
 .formulaire {
-  margin-top: 32px;
-  padding: 24px 20px;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-2);
+  margin-top: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .connexion__titre {

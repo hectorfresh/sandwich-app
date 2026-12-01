@@ -6,6 +6,7 @@ import {
   arrowBackOutline,
   cameraOutline,
   checkmarkCircle,
+  closeCircle,
   closeOutline,
   createOutline,
   heart,
@@ -31,7 +32,6 @@ import '@ionic/vue/css/padding.css'
 import '@ionic/vue/css/text-alignment.css'
 import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
-import '@ionic/vue/css/palettes/dark.system.css'
 
 import './theme/variables.css'
 import './style.css'
@@ -47,6 +47,7 @@ addIcons({
   arrowBackOutline,
   cameraOutline,
   checkmarkCircle,
+  closeCircle,
   closeOutline,
   createOutline,
   heart,

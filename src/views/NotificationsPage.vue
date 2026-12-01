@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import {
-  IonBackButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonPage,
-  IonTitle,
   IonToggle,
-  IonToolbar,
   onIonViewWillEnter,
   toastController,
   type ToggleCustomEvent
 } from '@ionic/vue'
+import EnTeteRetour from '@/components/EnTeteRetour.vue'
 import {
   demanderNotifications,
   etatNotification,
@@ -21,10 +18,17 @@ import {
 } from '@/services/notifications'
 import { ecrire, lire } from '@/services/stockage'
 
+const props = defineProps<{ origine?: 'carte' | 'profil' }>()
+const route = useRoute()
+
 const etat = ref<EtatNotification>('default')
 const actives = ref(true)
 
 const autorise = computed(() => etat.value === 'granted')
+
+const origine = computed(() => props.origine ?? (route.query.depuis === 'carte' ? 'carte' : 'profil'))
+const retour = computed(() => (origine.value === 'carte' ? '/tabs/carte' : '/tabs/profil'))
+const libelleRetour = computed(() => (origine.value === 'carte' ? 'la carte' : 'votre profil'))
 
 const libelleEtat = computed(() => {
   const traductions: Record<EtatNotification, string> = {
@@ -84,14 +88,7 @@ async function tester(): Promise<void> {
 
 <template>
   <IonPage>
-    <IonHeader>
-      <IonToolbar>
-        <IonButtons slot="start">
-          <IonBackButton default-href="/tabs/profil" text="Profil" />
-        </IonButtons>
-        <IonTitle>Notifications</IonTitle>
-      </IonToolbar>
-    </IonHeader>
+    <EnTeteRetour titre="Notifications" :retour="retour" :libelle-retour="libelleRetour" />
 
     <IonContent>
       <div class="page">
