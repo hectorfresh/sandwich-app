@@ -21,7 +21,7 @@ export const pains = [
 ] as const
 
 export interface Sandwich {
-  id: number
+  id: string
   nom: string
   categorie: Categorie
   pain: string
@@ -43,7 +43,7 @@ export function estSandwich(valeur: unknown): valeur is Sandwich {
   if (typeof valeur !== 'object' || valeur === null) return false
   const s = valeur as Record<string, unknown>
   return (
-    typeof s.id === 'number' &&
+    typeof s.id === 'string' &&
     typeof s.nom === 'string' &&
     estCategorie(s.categorie) &&
     typeof s.prix === 'number' &&
@@ -56,8 +56,8 @@ export function estListeSandwiches(valeur: unknown): valeur is Sandwich[] {
   return Array.isArray(valeur) && valeur.every(estSandwich)
 }
 
-export function estListeIds(valeur: unknown): valeur is number[] {
-  return Array.isArray(valeur) && valeur.every((v) => typeof v === 'number')
+export function estListeIds(valeur: unknown): valeur is string[] {
+  return Array.isArray(valeur) && valeur.every((v) => typeof v === 'string')
 }
 
 export function formatPrix(montant: number): string {

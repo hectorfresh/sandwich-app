@@ -66,7 +66,7 @@ async function confirmerSuppression(): Promise<void> {
   const { role } = await alerte.onDidDismiss()
   if (role !== 'confirm') return
 
-  supprimer(cible.id)
+  await supprimer(cible.id)
   await afficherToast('Sandwich supprimé.', 'success')
   await ionRouter.navigate('/tabs/carte', 'back', 'replace')
 }

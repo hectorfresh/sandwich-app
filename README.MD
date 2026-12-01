@@ -59,7 +59,15 @@ VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
 
 Dans la console Firebase : **Création > Authentication > Commencer > E-mail/Mot de passe > Activer**, puis enregistrer.
 
-### 5. Relancer l'application
+### 5. Créer la base Firestore (backend)
+
+1. Dans la console Firebase : **Création > Firestore Database > Créer une base de données**.
+2. Choisir **Mode test** pour le développement (règles ouvertes 30 jours), puis sélectionner une région proche (ex. `europe-west`).
+3. La collection `sandwiches` est créée automatiquement au premier lancement de l'application (amorçage avec les 6 sandwichs initiaux).
+
+> Sans cette étape, l'application se rabat sur les données locales (seed) et affiche un avertissement dans la console (`Firestore getDocs timeout`). L'authentification fonctionne, mais le backend n'est pas actif.
+
+### 6. Relancer l'application
 
 ```bash
 npm run dev
@@ -71,9 +79,9 @@ Le bandeau « Mode démonstration » de la page de connexion disparaît dès que
 
 ### Étapes suivantes (branchement réel)
 
-- **Firestore** : créer une base (mode test pour le dev), puis remplacer le seed local par `collection('sandwiches')` dans `src/composables/useSandwiches.ts`, avec des règles de sécurité.
 - **Storage** : uploader les photos via `firebase/storage` au lieu de les garder en base64 local (`src/services/firebase.ts`).
 - **Cloud Messaging** : enregistrer le token FCM, gérer le topic et le clic sur notification (`src/services/notifications.ts`).
+- **Règles de sécurité Firestore** : passer du mode test à des règles strictes (lecture publique, écriture authentifiée) avant la mise en production.
 - **APK** : `npm run build && npx cap sync && npx cap open android`, puis Build APK dans Android Studio. Sur appareil physique, `localhost` désigne le téléphone : renseigner l'adresse LAN si un backend local est utilisé.
 
 ## Choix d'architecture (conformes au cours)

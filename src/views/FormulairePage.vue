@@ -95,10 +95,10 @@ async function enregistrer(): Promise<void> {
 
   let destination = '/tabs/carte'
   if (estModification.value && props.id) {
-    modifier(props.id, donnees)
+    await modifier(props.id, donnees)
     destination = `/tabs/carte/${props.id}`
   } else {
-    destination = `/tabs/carte/${ajouter(donnees)}`
+    destination = `/tabs/carte/${await ajouter(donnees)}`
   }
 
   const toast = await toastController.create({

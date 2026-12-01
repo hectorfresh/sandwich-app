@@ -2,7 +2,7 @@ import type { Sandwich } from '@/types'
 
 export const sandwichesInitiales: Sandwich[] = [
   {
-    id: 1,
+    id: '1',
     nom: 'Le Classique Jambon-Beurre',
     categorie: 'Classique',
     pain: 'Baguette',
@@ -15,7 +15,7 @@ export const sandwichesInitiales: Sandwich[] = [
     disponible: true
   },
   {
-    id: 2,
+    id: '2',
     nom: 'Poulet César',
     categorie: 'Poulet',
     pain: 'Ciabatta',
@@ -28,7 +28,7 @@ export const sandwichesInitiales: Sandwich[] = [
     disponible: true
   },
   {
-    id: 3,
+    id: '3',
     nom: 'Végétarien Halloumi',
     categorie: 'Végétarien',
     pain: 'Focaccia',
@@ -41,7 +41,7 @@ export const sandwichesInitiales: Sandwich[] = [
     disponible: true
   },
   {
-    id: 4,
+    id: '4',
     nom: 'Saumon-Gruyère',
     categorie: 'Poisson',
     pain: 'Pain complet',
@@ -54,7 +54,7 @@ export const sandwichesInitiales: Sandwich[] = [
     disponible: true
   },
   {
-    id: 5,
+    id: '5',
     nom: 'Vegan Falafel',
     categorie: 'Vegan',
     pain: 'Wrap',
@@ -67,7 +67,7 @@ export const sandwichesInitiales: Sandwich[] = [
     disponible: true
   },
   {
-    id: 6,
+    id: '6',
     nom: 'Gourmand 3 Fromages',
     categorie: 'Gourmand',
     pain: 'Pain brioché',

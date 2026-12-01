@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { ecrire, lire } from '@/services/stockage'
 import { estListeIds } from '@/types'
 
-const favoris = ref<number[]>([])
+const favoris = ref<string[]>([])
 const pret = ref(false)
 
 watch(favoris, (valeur) => {
@@ -17,11 +17,11 @@ export async function restaurerFavoris(): Promise<void> {
 export function useFavoris() {
   const nombre = computed(() => favoris.value.length)
 
-  function estFavori(id: number): boolean {
+  function estFavori(id: string): boolean {
     return favoris.value.includes(id)
   }
 
-  function basculer(id: number): boolean {
+  function basculer(id: string): boolean {
     if (estFavori(id)) {
       favoris.value = favoris.value.filter((f) => f !== id)
       return false

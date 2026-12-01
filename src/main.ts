@@ -74,4 +74,6 @@ Promise.all([
   restaurerSandwiches(),
   restaurerFavoris(),
   restaurerSession()
-]).then(() => app.mount('#app'))
+]).then(() => app.mount('#app')).catch((e) => {
+  console.error('Échec du démarrage :', e)
+})
