@@ -79,10 +79,48 @@ Le bandeau « Mode démonstration » de la page de connexion disparaît dès que
 
 ### Étapes suivantes (branchement réel)
 
-- **Storage** : uploader les photos via `firebase/storage` au lieu de les garder en base64 local (`src/services/firebase.ts`).
-- **Cloud Messaging** : enregistrer le token FCM, gérer le topic et le clic sur notification (`src/services/notifications.ts`).
+- **Storage** : les photos sont téléversées vers Firebase Storage (`src/services/firebase.ts` → `telechargerImage`) dès que Firebase est configuré ; sinon elles restent en base64 local. Penser à configurer les règles de Storage (lecture publique, écriture authentifiée) **et le CORS** pour le développement local (voir ci-dessous).
+- **Cloud Messaging** : enregistrement du token FCM (`src/services/notifications.ts`), écoute des messages au premier plan (`ecouterMessages`), service worker `public/firebase-messaging-sw.js` pour l'arrière-plan. Nécessite une clé VAPID (console Firebase → Cloud Messaging → Web Push certificates) dans `VITE_FIREBASE_VAPID_KEY`.
 - **Règles de sécurité Firestore** : passer du mode test à des règles strictes (lecture publique, écriture authentifiée) avant la mise en production.
 - **APK** : `npm run build && npx cap sync && npx cap open android`, puis Build APK dans Android Studio. Sur appareil physique, `localhost` désigne le téléphone : renseigner l'adresse LAN si un backend local est utilisé.
+
+### Règles de sécurité (avant la mise en production)
+
+**Firestore** (console → Firestore → Règles) :
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sandwiches/{id} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+  }
+}
+```
+
+**Storage** (console → Storage → Règles) :
+```
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /sandwichs/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
+```
+
+L'upload depuis `http://localhost:5173` est bloqué par CORS tant que le bucket ne l'autorise pas. Pour le dev, configurer le bucket :
+
+```bash
+# Installer gsutil (Google Cloud SDK) si nécessaire, puis :
+echo '[{"origin":["http://localhost:5173","http://localhost:4173"],"method":["GET","POST","PUT","DELETE"],"maxAgeSeconds":3600}]' > cors.json
+gsutil cors set cors.json gs://binonme-sandwich.firebasestorage.app
+```
+
+En production (APK / domaine déployé), ajouter l'origine de production dans `cors.json`. En l'absence de configuration CORS, l'application se rabat automatiquement sur le stockage de l'image en base64 (aucun crash).
 
 ## Choix d'architecture (conformes au cours)
 
@@ -112,12 +150,13 @@ Sur appareil physique, `localhost` désigne le téléphone : renseigner l'adress
 ## Ce qui reste à faire
 
 ### Fonctionnel (sujet)
-- [ ] Renseigner `.env` avec les clés Firebase et désactiver le mode démonstration.
-- [ ] Persister la carte des sandwichs dans **Firestore** (remplacer le seed local par `collection('sandwiches')`), avec règles de sécurité.
-- [ ] Uploader les photos via **Firebase Storage** au lieu de les garder en base64 local.
-- [ ] Envoyer des **notifications push** via Firebase Cloud Messaging (token, topic, handler au clic).
-- [ ] Vraie **suppression / modification** distante et gestion des conflits.
+- [x] Renseigner `.env` avec les clés Firebase et désactiver le mode démonstration.
+- [x] Persister la carte des sandwichs dans **Firestore** (collection `sandwiches`, temps réel, amorçage automatique), avec repli local si Firebase indisponible.
+- [x] Uploader les photos via **Firebase Storage** (`telechargerImage`), repli automatique en base64 si CORS/Storage indisponible.
+- [x] Enregistrer le token **FCM** et écouter les messages au premier plan (`ecouterMessages`), service worker pour l'arrière-plan.
+- [x] Vraie **suppression / modification** distante (Firestore `updateDoc` / `deleteDoc`).
 - [ ] Générer et signer l'**APK** (Android Studio) et tester sur appareil physique.
+- [ ] Règles de sécurité Firestore/Storage à durcir avant la mise en production (mode test actuellement).
 
 ### Design / qualité
 - [ ] Vérifier le thème sombre (palette Ionic déjà définie dans `theme/variables.css`).

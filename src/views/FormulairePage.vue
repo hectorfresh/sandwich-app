@@ -14,6 +14,7 @@ import {
 import EnTeteRetour from '@/components/EnTeteRetour.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { useSandwiches } from '@/composables/useSandwiches'
+import { firebaseActif, telechargerImage } from '@/services/firebase'
 import { categories, pains, type Categorie, type NouveauSandwich } from '@/types'
 
 const props = defineProps<{ id?: string }>()
@@ -81,6 +82,15 @@ function valider(): boolean {
 async function enregistrer(): Promise<void> {
   if (!valider()) return
 
+  let imageUrl = formulaire.image
+  if (firebaseActif && imageUrl.startsWith('data:')) {
+    try {
+      imageUrl = await telechargerImage(imageUrl)
+    } catch (e) {
+      console.warn('Téléversement Storage échoué, conservation en base64 :', e)
+    }
+  }
+
   const donnees: NouveauSandwich = {
     nom: formulaire.nom.trim(),
     categorie: formulaire.categorie,
@@ -88,7 +98,7 @@ async function enregistrer(): Promise<void> {
     prix: Number(formulaire.prix),
     description: formulaire.description.trim(),
     ingredients: ingredients.value,
-    image: formulaire.image,
+    image: imageUrl,
     note: Number(formulaire.note) || 4.5,
     disponible: formulaire.disponible
   }
