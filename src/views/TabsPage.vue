@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import {
   IonBadge,
   IonIcon,
@@ -11,15 +11,27 @@ import {
 } from '@ionic/vue'
 import { heartOutline, personOutline, restaurantOutline } from 'ionicons/icons'
 import { useFavoris } from '@/composables/useFavoris'
-import { useAuth } from '@/composables/useAuth'
+import { useAuth, sessionPret } from '@/composables/useAuth'
 
 const ionRouter = useIonRouter()
 const { nombre } = useFavoris()
 const { connecte } = useAuth()
 
-// IonTabs n'est pas une IonPage : les hooks Ionic ne s'y déclenchent pas.
+// Ionic garde les onglets en cache et onMounted ne se relance pas toujours :
+// on attend que la session soit restaurée avant de décider de la redirection.
 onMounted(() => {
-  if (!connecte.value) void ionRouter.navigate('/connexion', 'back', 'replace')
+  const verifier = () => {
+    if (!connecte.value) void ionRouter.navigate('/connexion', 'back', 'replace')
+  }
+  if (sessionPret.value) {
+    verifier()
+  } else {
+    const stop = watch(sessionPret, (pret) => {
+      if (!pret) return
+      verifier()
+      stop()
+    })
+  }
 })
 </script>
 

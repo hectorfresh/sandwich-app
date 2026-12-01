@@ -23,7 +23,7 @@ async function seDeconnecter(): Promise<void> {
     color: 'success'
   })
   await toast.present()
-  await ionRouter.navigate('/connexion', 'back', 'replace')
+  window.location.replace('/connexion')
 }
 </script>
 
