@@ -1,141 +1,157 @@
-<template>
-  <div class="image-upload">
-    <div
-      class="dropzone"
-      :class="{ 'has-image': !!modelValue, dragging }"
-      @click="pickFile"
-      @dragover.prevent="dragging = true"
-      @dragleave.prevent="dragging = false"
-      @drop.prevent="handleDrop"
-    >
-      <img v-if="modelValue" :src="modelValue" alt="Aperçu" class="preview" />
-      <div v-else class="placeholder">
-        <span class="upload-icon">📷</span>
-        <p>Cliquez ou déposez une image</p>
-        <small>JPG, PNG · 2 Mo max</small>
-      </div>
-    </div>
-
-    <input
-      ref="fileInput"
-      type="file"
-      accept="image/*"
-      hidden
-      @change="handleFile"
-    />
-
-    <button
-      v-if="modelValue"
-      type="button"
-      class="btn-remove"
-      @click.stop="removeImage"
-    >
-      ✕ Retirer l'image
-    </button>
-
-    <p v-if="error" class="error">{{ error }}</p>
-  </div>
-</template>
-
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
+import { Capacitor } from '@capacitor/core'
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
+import { IonButton, IonIcon } from '@ionic/vue'
+import { cameraOutline, closeOutline } from 'ionicons/icons'
 
-const props = defineProps({
-  modelValue: { type: String, default: '' }
-})
-const emit = defineEmits(['update:modelValue'])
+const props = defineProps<{ modelValue: string }>()
+const emit = defineEmits<{ 'update:modelValue': [valeur: string] }>()
 
-const fileInput = ref(null)
-const dragging = ref(false)
-const error = ref('')
+const champFichier = ref<HTMLInputElement | null>(null)
+const erreur = ref('')
+const natif = Capacitor.isNativePlatform()
 
-function pickFile() {
-  fileInput.value?.click()
+function ouvrirGalerie(): void {
+  champFichier.value?.click()
 }
 
-function handleFile(e) {
-  const file = e.target.files?.[0]
-  if (file) processFile(file)
-  e.target.value = '' // allow same file re-selection
+async function prendrePhoto(): Promise<void> {
+  erreur.value = ''
+  try {
+    const photo = await Camera.getPhoto({
+      quality: 80,
+      width: 1200,
+      allowEditing: false,
+      resultType: CameraResultType.DataUrl,
+      source: CameraSource.Camera
+    })
+    if (photo.dataUrl) emit('update:modelValue', photo.dataUrl)
+  } catch {
+    erreur.value = 'La photo n’a pas pu être prise.'
+  }
 }
 
-function handleDrop(e) {
-  dragging.value = false
-  const file = e.dataTransfer.files?.[0]
-  if (file) processFile(file)
-}
+function chargerFichier(evenement: Event): void {
+  const cible = evenement.target as HTMLInputElement
+  const fichier = cible.files?.[0]
+  cible.value = ''
 
-function processFile(file) {
-  error.value = ''
-  if (!file.type.startsWith('image/')) {
-    error.value = 'Le fichier doit être une image.'
+  if (!fichier) return
+  erreur.value = ''
+
+  if (!fichier.type.startsWith('image/')) {
+    erreur.value = 'Choisissez un fichier image.'
     return
   }
-  if (file.size > 2 * 1024 * 1024) {
-    error.value = "L'image ne doit pas dépasser 2 Mo."
+  if (fichier.size > 5 * 1024 * 1024) {
+    erreur.value = 'L’image ne doit pas dépasser 5 Mo.'
     return
   }
-  const reader = new FileReader()
-  reader.onload = (ev) => emit('update:modelValue', ev.target.result)
-  reader.onerror = () => (error.value = "Erreur lors de la lecture de l'image.")
-  reader.readAsDataURL(file)
+
+  const lecteur = new FileReader()
+  lecteur.onload = () => {
+    if (typeof lecteur.result === 'string') emit('update:modelValue', lecteur.result)
+  }
+  lecteur.onerror = () => {
+    erreur.value = 'L’image n’a pas pu être lue.'
+  }
+  lecteur.readAsDataURL(fichier)
 }
 
-function removeImage() {
+function retirer(): void {
   emit('update:modelValue', '')
-  error.value = ''
+  erreur.value = ''
 }
 </script>
 
-<style scoped>
-.image-upload { margin-bottom: 8px; }
+<template>
+  <div class="upload">
+    <div class="upload__apercu" :class="{ 'upload__apercu--vide': !props.modelValue }">
+      <img v-if="props.modelValue" :src="props.modelValue" alt="Aperçu de la photo" />
+      <span v-else class="upload__vide">Aucune photo pour le moment</span>
+    </div>
 
-.dropzone {
-  height: 180px;
-  border-radius: var(--radius);
-  border: 2px dashed var(--color-border);
-  background: var(--color-surface);
+    <div class="upload__actions">
+      <IonButton fill="outline" size="small" @click="ouvrirGalerie">
+        {{ props.modelValue ? 'Changer la photo' : 'Choisir une photo' }}
+      </IonButton>
+      <IonButton v-if="natif" fill="clear" size="small" @click="prendrePhoto">
+        <IonIcon slot="start" :icon="cameraOutline" aria-hidden="true" />
+        Appareil photo
+      </IonButton>
+      <button
+        v-if="props.modelValue"
+        type="button"
+        class="upload__retirer"
+        @click="retirer"
+      >
+        <IonIcon :icon="closeOutline" aria-hidden="true" />
+        Retirer
+      </button>
+    </div>
+
+    <input
+      ref="champFichier"
+      class="upload__fichier"
+      type="file"
+      accept="image/*"
+      @change="chargerFichier"
+    />
+
+    <span v-if="erreur" class="field-error" role="alert">{{ erreur }}</span>
+    <span class="field-hint">JPG ou PNG, 5 Mo maximum.</span>
+  </div>
+</template>
+
+<style scoped>
+.upload__apercu {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px dashed var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 0.15s ease, background 0.15s ease;
-  position: relative;
 }
 
-.dropzone.dragging {
-  border-color: var(--color-primary);
-  background: rgba(231, 111, 81, 0.06);
-}
-
-.dropzone.has-image { border-style: solid; border-color: transparent; }
-
-.preview {
+.upload__apercu img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.placeholder { text-align: center; color: var(--color-text-muted); }
-.placeholder p { margin: 8px 0 4px; font-weight: 600; font-size: 14px; }
-.placeholder small { font-size: 12px; opacity: 0.8; }
-.upload-icon { font-size: 32px; }
+.upload__vide {
+  font-size: 13px;
+  color: var(--c-ink-soft);
+}
 
-.btn-remove {
-  margin-top: 10px;
+.upload__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.upload__fichier {
+  display: none;
+}
+
+.upload__retirer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
   background: transparent;
-  border: none;
-  color: var(--color-danger);
+  color: var(--c-danger);
+  font-family: var(--font);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  padding: 6px 0;
-}
-
-.error {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--color-danger);
-  font-weight: 600;
 }
 </style>

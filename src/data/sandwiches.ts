@@ -1,4 +1,6 @@
-export const sandwiches = [
+import type { Sandwich } from '@/types'
+
+export const sandwichesInitiales: Sandwich[] = [
   {
     id: 1,
     nom: 'Le Classique Jambon-Beurre',
@@ -6,11 +8,9 @@ export const sandwiches = [
     pain: 'Baguette',
     prix: 4.5,
     description:
-      'Le grand classique français : jambon blanc, beurre demi-sel et cornichons sur une baguette tradition croustillante.',
+      'Jambon blanc, beurre demi-sel et cornichons sur une baguette tradition croustillante.',
     ingredients: ['Jambon blanc', 'Beurre demi-sel', 'Cornichons', 'Baguette tradition'],
-    image: '',
-    emoji: '🥖',
-    color: '#f4a261',
+    image: 'https://images.unsplash.com/photo-1553909489-cd47e0907980?w=900&q=80',
     note: 4.5,
     disponible: true
   },
@@ -21,11 +21,9 @@ export const sandwiches = [
     pain: 'Ciabatta',
     prix: 7.9,
     description:
-      'Poulet grillé mariné, sauce César maison, copeaux de parmesan et coeur de romaine croquant.',
+      'Poulet grillé mariné, sauce César maison, parmesan et cœur de romaine croquant.',
     ingredients: ['Poulet grillé', 'Sauce César', 'Parmesan', 'Romaine', 'Ciabatta'],
-    image: '',
-    emoji: '🍗',
-    color: '#e9c46a',
+    image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=900&q=80',
     note: 4.7,
     disponible: true
   },
@@ -38,9 +36,7 @@ export const sandwiches = [
     description:
       'Halloumi grillé, aubergines rôties, pesto de basilic et tomates confites sur focaccia tiède.',
     ingredients: ['Halloumi', 'Aubergine rôtie', 'Pesto basilic', 'Tomates confites', 'Focaccia'],
-    image: '',
-    emoji: '🥬',
-    color: '#2a9d8f',
+    image: 'https://images.unsplash.com/photo-1539252554453-80ab65ce3586?w=900&q=80',
     note: 4.6,
     disponible: true
   },
@@ -53,9 +49,7 @@ export const sandwiches = [
     description:
       'Saumon fumé, gruyère affiné, aneth frais et cream cheese citronné. Frais et généreux.',
     ingredients: ['Saumon fumé', 'Gruyère', 'Aneth', 'Cream cheese citronné', 'Pain complet'],
-    image: '',
-    emoji: '🐟',
-    color: '#457b9d',
+    image: 'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=900&q=80',
     note: 4.8,
     disponible: true
   },
@@ -68,9 +62,7 @@ export const sandwiches = [
     description:
       'Falafels croustillants, houmous crémeux, crudités croquantes et sauce tahini citronnée.',
     ingredients: ['Falafels', 'Houmous', 'Crudités', 'Sauce tahini', 'Wrap'],
-    image: '',
-    emoji: '🥙',
-    color: '#6a994e',
+    image: 'https://images.unsplash.com/photo-1608897013039-887f21d8c804?w=900&q=80',
     note: 4.4,
     disponible: true
   },
@@ -81,11 +73,9 @@ export const sandwiches = [
     pain: 'Pain brioché',
     prix: 8.9,
     description:
-      'Chèvre, comté et mozzarella fondants, miel d\'acacia et noix torréfiées. Pour les vrais gourmands.',
+      'Chèvre, comté et mozzarella fondants, miel d’acacia et noix torréfiées.',
     ingredients: ['Chèvre', 'Comté', 'Mozzarella', 'Miel', 'Noix', 'Pain brioché'],
-    image: '',
-    emoji: '🧀',
-    color: '#e76f51',
+    image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=900&q=80',
     note: 4.9,
     disponible: false
   }
